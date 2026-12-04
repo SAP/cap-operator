@@ -290,7 +290,7 @@ func initializeControllerForReconciliationTests(t *testing.T, items []ResourceAc
 
 	gardenerCertClient.PrependReactor("create", "*", generateNameCreateHandler)
 	gardenerCertClient.PrependReactor("*", "*", getErrorReactorWithResources(items))
-	gardenerCertClient.PrependReactor("delete-collection", "*", getDeleteCollectionHandler(t, gardenerDNSClient))
+	gardenerCertClient.PrependReactor("delete-collection", "*", getDeleteCollectionHandler(t, gardenerCertClient))
 
 	c := NewController(coreClient, copClient, istioClient, gardenerCertClient, certManagerClient, gardenerDNSClient, promopClient)
 	c.eventRecorder = events.NewFakeRecorder(10)
@@ -545,6 +545,9 @@ func addInitialObjectToStore(resource []byte, c *Controller) error {
 
 		case *networkingv1.NetworkPolicy:
 			err = c.kubeInformerFactory.Networking().V1().NetworkPolicies().Informer().GetIndexer().Add(obj)
+
+		case *discoveryv1.EndpointSlice:
+			err = c.kubeInformerFactory.Discovery().V1().EndpointSlices().Informer().GetIndexer().Add(obj)
 		}
 	case *gardenercertv1alpha1.Certificate:
 		fakeClient, ok := c.gardenerCertificateClient.(*gardenercertfake.Clientset)
