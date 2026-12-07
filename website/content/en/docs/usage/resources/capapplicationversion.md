@@ -138,7 +138,7 @@ workloads:
 
 Workloads with a `jobDefinition` represent a job that executes at a particular point in the lifecycle of the application or tenant. The following values are allowed for `type` in such workloads:
 
-- `Content`: A content deployer job that deploys SAP BTP service-specific content from the application version. This job runs as soon as a new `CAPApplicationVersion` resource is created in the cluster. Multiple workloads of this type may be defined, and the order in which they run can be specified via `ContentJobs`.
+- `Content`: A content deployer job that deploys SAP BTP service-specific content from the application version. This job runs as soon as a new `CAPApplicationVersion` resource is created in the cluster. Multiple workloads of this type may be defined, and the order in which they run can be specified via `contentJobs`.
 - `TenantOperation`: A job executed during provisioning, upgrade, or deprovisioning of a tenant (`CAPTenant`). These jobs are controlled by the operator and use the `cds/mtxs` APIs to perform HDI content deployment by default. **A workload of type `TenantOperation` must always be defined in the `CAPApplicationVersion` for multi-tenant applications.** If `cds/mtxs` APIs are used, `command` can be specified to trigger tenant operations with a custom command.
 - `CustomTenantOperation`: An optional job that runs before or after the `TenantOperation`, allowing the application to perform tenant-specific tasks (for example, creating test data).
 
@@ -197,13 +197,13 @@ See [Service Exposure](../../service-exposure/#configuration) page for details.
 
 _Other attributes can be configured as documented._
 
-#### Port configuration
+#### Port configuration for service-only workloads
 
 You can define which ports (and how many) exposed by a deployment container are made available inside the cluster (via Services of type `ClusterIP`). The port definition includes a `name` in addition to the `port` number being exposed.
 
 For service-only workloads, the `routerDestinationName` is not relevant.
 
-The port configurations are mandatory and cannot be omitted.
+For service-only workloads, the port configurations are mandatory and cannot be omitted.
 
 ### Full Example
 
