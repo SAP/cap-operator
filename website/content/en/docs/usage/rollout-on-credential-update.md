@@ -56,7 +56,7 @@ The field is optional and defaults to `false`. See the [API Reference](../../ref
 
 Once enabled, the operator follows this flow whenever a watched Secret changes:
 
-1. **Secret watch** — CAP Operator watches all Kubernetes Secrets in the namespace of any `CAPApplication` that has `rolloutOnCredentialUpdate: true`. When a Secret is updated, the namespace is scheduled for processing after a configurable batching window (see [Operator Configuration](#operator-configuration)).
+1. **Secret watch** — CAP Operator watches only the Secrets explicitly referenced in `spec.btp.services[*].secret` of any `CAPApplication` that has `rolloutOnCredentialUpdate: true`. These Secrets must exist in the same namespace as the `CAPApplication`. When one of these Secrets is updated, the namespace is scheduled for processing after a configurable batching window (see [Operator Configuration](#operator-configuration)).
 
 2. **Batching** — any additional Secret changes arriving in the same namespace within the batching window are accumulated. When the window expires, all collected changes are processed together in a single pass, preventing redundant rollouts when multiple services are rotated at once.
 
