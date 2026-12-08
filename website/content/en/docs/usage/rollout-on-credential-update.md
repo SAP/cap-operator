@@ -56,7 +56,7 @@ The field is optional and defaults to `false`. See the [API Reference](../../ref
 
 Once enabled, the operator follows this flow whenever a watched Secret changes:
 
-1. **Secret watch** — CAP Operator watches only the Secrets explicitly referenced in `spec.btp.services[*].secret` of any `CAPApplication` that has `rolloutOnCredentialUpdate: true`. These Secrets must exist in the same namespace as the `CAPApplication`. When one of these Secrets is updated, the namespace is scheduled for processing after a configurable batching window (see [Operator Configuration](#operator-configuration)).
+1. **Secret change detection** — CAP Operator detects updates to Secrets listed in `spec.btp.services[*].secret` for `CAPApplication` resources that have `rolloutOnCredentialUpdate: true`. When a change is detected, the namespace is queued for processing after the batching window elapses (see [Operator Configuration](#operator-configuration)).
 
 2. **Batching** — any additional Secret changes arriving in the same namespace within the batching window are accumulated. When the window expires, all collected changes are processed together in a single pass, preventing redundant rollouts when multiple services are rotated at once.
 
@@ -64,11 +64,13 @@ Once enabled, the operator follows this flow whenever a watched Secret changes:
 
 4. **VCAP secret comparison** — the operator rebuilds the `VCAP_SERVICES` data for each affected Deployment using the new credential data. If the payload is identical to the existing one, the Deployment is left untouched and no restart is triggered.
 
-5. **Rolling restart** — when the data has changed, a new `VCAP_SERVICES` secret is created and the Deployment's `envFrom` reference is updated to point to it. Kubernetes detects the change and performs a rolling restart of the pods, ensuring zero downtime.
+5. **Rolling restart** — when the data has changed, a new `VCAP_SERVICES` secret is created and the `envFrom` entries of all containers and init containers in the Deployment are updated to reference it. Kubernetes detects the pod-spec change and performs a rolling restart of the pods to maintain availability during the transition.
 
 > **Note:** Only Deployments are restarted. Job workloads (content deployers, tenant operation jobs) are not affected by this feature.
 
-> **Note:** The rollout covers all ready `CAPApplicationVersion` resources currently serving tenants, not only the latest version. This ensures credentials are refreshed consistently across all active versions during an upgrade transition.
+> **Note:** Availability during the rollout is not guaranteed. It depends on your Deployment strategy (e.g. `maxUnavailable`, readiness probes) and whether the old credentials remain valid until all pods have restarted.
+
+> **Note:** The rollout covers all ready `CAPApplicationVersion` resources currently serving tenants, not only the latest version. This ensures credentials are refreshed consistently across every version that is actively in use.
 
 ## Operator Configuration
 
@@ -92,8 +94,8 @@ When rotating credentials, **do not invalidate the old Secret immediately**. CAP
 3. rebuild and compare the `VCAP_SERVICES` payload, and
 4. wait for Kubernetes to complete the rolling restart of every affected Deployment.
 
-Only once all pods are running with the new credentials is it safe to revoke the old ones.
+The old credentials can be safely revoked only once all pods are running with the new ones.
 
-As a rule of thumb, keep the old credentials valid for **at least 24 hours** after issuing the new ones. This provides a generous buffer that covers the batching delay, the rollout duration, and any transient failures or retries in the operator's reconciliation loop.
+As a rule of thumb, keep the old credentials valid for **at least a few hours** after issuing the new ones. This provides a generous buffer that covers the batching delay, the rollout duration, and any transient failures or retries in the operator's reconciliation loop.
 
 Revoking credentials too soon risks pods being restarted mid-rollout with no valid credentials available, which causes application downtime.
