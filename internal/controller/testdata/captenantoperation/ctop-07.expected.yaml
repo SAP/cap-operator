@@ -99,6 +99,8 @@ spec:
               value: provider
             - name: CAPOP_APP_NAME
               value: test-cap-01
+            - name: CAPOP_SUBSCRIPTION_PAYLOAD
+              value: ""
             - name: CAPOP_PROVIDER_SUBACCOUNT_ID
               value: pro-subacc-id
             - name: CAPOP_PROVIDER_TENANT_ID

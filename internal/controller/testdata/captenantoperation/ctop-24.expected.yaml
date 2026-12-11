@@ -97,14 +97,14 @@ spec:
               value: provider
             - name: CAPOP_APP_NAME
               value: test-cap-01
+            - name: CAPOP_SUBSCRIPTION_PAYLOAD
+              value: '{"subscriptionAppName": "test-cap-01","subscribedTenantId": "tenant-id-for-provider","subscribedSubaccountId": "pro-subacc-id","subscribedSubdomain": "my-provider","globalAccountGUID": ""}'
             - name: CAPOP_PROVIDER_SUBACCOUNT_ID
               value: pro-subacc-id
             - name: CAPOP_PROVIDER_TENANT_ID
               value: tenant-id-for-provider
             - name: CAPOP_PROVIDER_SUBDOMAIN
               value: my-provider
-            - name: CAPOP_SUBSCRIPTION_PAYLOAD
-              value: '{"subscriptionAppName": "test-cap-01","subscribedTenantId": "tenant-id-for-provider","subscribedSubaccountId": "pro-subacc-id","subscribedSubdomain": "my-provider","globalAccountGUID": ""}'
             - name: CAPOP_TENANT_MTXS_OPERATION
               value: subscribe
           envFrom:

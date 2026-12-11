@@ -47,5 +47,6 @@ The operation executes a series of steps (jobs) specified in or derived from the
 - `CAPOP_PROVIDER_SUBACCOUNT_ID`: The provider subaccount identifier from the corresponding `CAPApplication`
 - `CAPOP_PROVIDER_TENANT_ID`: The provider tenant identifier (if it exists) from the corresponding `CAPApplication` (Deprecated: Will be removed soon).
 - `CAPOP_PROVIDER_SUBDOMAIN`: The provider tenant subdomain (if it exists) from the corresponding `CAPApplication` (Deprecated: Will be removed soon).
+- `CAPOP_SUBSCRIPTION_PAYLOAD`: The subscription request payload (a JSON string) resolved from the owning `Subscription` resource, if any.
 
 All of the above environment variables are also available on the corresponding `initContainers`, along with relevant `VCAP_SERVICES` credentials.
