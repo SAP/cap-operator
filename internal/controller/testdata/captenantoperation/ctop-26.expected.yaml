@@ -101,6 +101,8 @@ spec:
               value: tenant-id-for-provider
             - name: CAPOP_PROVIDER_SUBDOMAIN
               value: my-provider
+            - name: CAPOP_SUBSCRIPTION_PAYLOAD
+              value: ""
             - name: CAPOP_TENANT_MTXS_OPERATION
               value: upgrade
             - name: flow

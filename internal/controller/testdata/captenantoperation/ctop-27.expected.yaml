@@ -105,6 +105,8 @@ spec:
               value: tenant-id-for-provider
             - name: CAPOP_PROVIDER_SUBDOMAIN
               value: my-provider
+            - name: CAPOP_SUBSCRIPTION_PAYLOAD
+              value: ""
           envFrom:
             - secretRef:
                 name: test-cap-01-provider-abcd-custom-say-gen

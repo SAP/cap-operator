@@ -1,0 +1,17 @@
+apiVersion: sme.sap.com/v1alpha2
+kind: Subscription
+metadata:
+  name: test-cap-01-consumer-sub
+  namespace: default
+  labels:
+    sme.sap.com/subscription-guid: 12abcde3-4f56-7f89-0edc-09876b54321a
+spec:
+  appName: test-cap-01
+  providerSubaccountId: pro-subacc-id
+  tenantId: tenant-id-for-consumer
+  subdomain: my-consumer
+  subscriptionGuid: 12abcde3-4f56-7f89-0edc-09876b54321a
+  subscriptionDomain: ""
+  subscriptionRequestPayload: '{"subscribedSubdomain":"my-consumer","eventType":"UPDATE"}'
+status:
+  state: ""

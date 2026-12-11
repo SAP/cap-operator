@@ -9,6 +9,9 @@ description: >
 ### Recent updates
 
 {{% cardpane %}}
+  {{% card header="Subscription Payload for All Operations" %}}
+  The `CAPOP_SUBSCRIPTION_PAYLOAD` environment variable is now injected into tenant operation jobs for **all** operations (`provisioning`, `deprovisioning`, and `upgrade`) and all step types, including custom tenant operations — previously it was only set during provisioning. Custom job containers can now read the resolved subscription request payload regardless of the operation. See the [CAPTenantOperation resource](../usage/resources/captenantoperation) reference.
+  {{% /card %}}
   {{% card header="Subscription Limit" %}}
   CAP Operator now supports limiting the number of active subscriptions per application via `CAPApplication.spec.maxSubscriptions`. Provisioning requests that would exceed the limit are rejected. Learn more about the [Subscription Limit](../usage/resources/subscriptionprovider#subscription-limit).
   {{% /card %}}

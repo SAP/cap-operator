@@ -426,22 +426,20 @@ func (c *Controller) initiateJobForCAPTenantOperationStep(ctx context.Context, c
 }
 
 func (c *Controller) resolveSubscriptionPayload(ctop *v1alpha2.CAPTenantOperation, params *jobCreateParams, relatedResources *cros) error {
-	if ctop.Spec.Operation == v1alpha2.CAPTenantOperationTypeProvisioning {
-		// Create a dummy payload for the provider tenant (deprecated)
-		if relatedResources.CAPTenant.Labels[LabelTenantType] == TenantTypeProvider {
-			globalAccountGUID := relatedResources.CAPApplication.Annotations[AnnotationGlobalAccountId]
-			params.subscriptionPayload = `{"subscriptionAppName": "` + params.appName + `","subscribedTenantId": "` + params.providerTenantId + `","subscribedSubaccountId": "` + params.providerSubaccountId + `","subscribedSubdomain": "` + params.providerSubdomain + `","globalAccountGUID": "` + globalAccountGUID + `"}`
-			return nil
-		}
-
-		// Fetch the subscription request payload resolved from the Subscription resource.
-		payload, err := c.getSubscriptionRequestPayload(ctop)
-		if err != nil {
-			util.LogError(err, "Failed to resolve subscription request payload", string(Processing), ctop, nil, "tenantId", ctop.Spec.TenantId, "operation", ctop.Spec.Operation)
-			return err
-		}
-		params.subscriptionPayload = payload
+	// Create a dummy payload for the provider tenant during provisioning (deprecated)
+	if ctop.Spec.Operation == v1alpha2.CAPTenantOperationTypeProvisioning && relatedResources.CAPTenant.Labels[LabelTenantType] == TenantTypeProvider {
+		globalAccountGUID := relatedResources.CAPApplication.Annotations[AnnotationGlobalAccountId]
+		params.subscriptionPayload = `{"subscriptionAppName": "` + params.appName + `","subscribedTenantId": "` + params.providerTenantId + `","subscribedSubaccountId": "` + params.providerSubaccountId + `","subscribedSubdomain": "` + params.providerSubdomain + `","globalAccountGUID": "` + globalAccountGUID + `"}`
+		return nil
 	}
+
+	// Fetch the subscription request payload resolved from the Subscription resource.
+	payload, err := c.getSubscriptionRequestPayload(ctop)
+	if err != nil {
+		util.LogError(err, "Failed to resolve subscription request payload", string(Processing), ctop, nil, "tenantId", ctop.Spec.TenantId, "operation", ctop.Spec.Operation)
+		return err
+	}
+	params.subscriptionPayload = payload
 	return nil
 }
 
@@ -573,6 +571,7 @@ func getCTOPEnv(params *jobCreateParams, ctop *v1alpha2.CAPTenantOperation, step
 		{Name: EnvCAPOpTenantSubDomain, Value: string(ctop.Spec.SubDomain)},
 		{Name: EnvCAPOpTenantType, Value: params.tenantType},
 		{Name: EnvCAPOpAppName, Value: params.appName},
+		{Name: EnvCAPOpSubscriptionPayload, Value: params.subscriptionPayload},
 	}
 
 	if params.providerSubaccountId != "" {
@@ -590,9 +589,6 @@ func getCTOPEnv(params *jobCreateParams, ctop *v1alpha2.CAPTenantOperation, step
 		switch ctop.Spec.Operation {
 		case v1alpha2.CAPTenantOperationTypeProvisioning:
 			operation = "subscribe"
-			// Add Env. for subscriptionPayload
-			env = append(env, corev1.EnvVar{Name: EnvCAPOpSubscriptionPayload, Value: params.subscriptionPayload})
-
 		case v1alpha2.CAPTenantOperationTypeUpgrade:
 			operation = "upgrade"
 		default: // deprovisioning
