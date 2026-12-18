@@ -76,6 +76,7 @@ spec:
                       format: date-time
                       type: string
                     message:
+                      default: ""
                       maxLength: 32768
                       type: string
                     observedGeneration:
@@ -99,7 +100,6 @@ spec:
                       type: string
                   required:
                   - lastTransitionTime
-                  - message
                   - reason
                   - status
                   - type
